@@ -1,0 +1,24 @@
+name: Update Homebrew channels
+on:
+  schedule:
+    - cron: '8,23,38,53 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: formula-update
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && github.repository == 'sketosnet/homebrew-tap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+      - name: Mirror tested tags and publish formulas atomically
+        run: |
+          git config user.name 'Sketos releases'
+          git config user.email 'sketosnet@users.noreply.github.com'
+          git clone --bare --filter=blob:none https://github.com/sketosnet/sketos.git "$RUNNER_TEMP/upstream"
+          python3 sync.py "$RUNNER_TEMP/upstream"
+          git push --atomic origin HEAD:main --tags

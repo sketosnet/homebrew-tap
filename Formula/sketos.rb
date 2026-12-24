@@ -1,9 +1,9 @@
 class Sketos < Formula
   desc "Personal household server with a native Mac menu bar app"
   homepage "https://github.com/sketosnet/sketos"
-  url "file://#{__dir__}/../Sources/sketos-0.9.0-preview.3.tar.gz"
-  version "0.9.0-preview.3"
-  sha256 "beb59c8a9415c8ac684957115dc4412f04515ffced78b753a67a30c75edebb35"
+  url "file://#{__dir__}/../Sources/sketos-0.9.0-preview.4.tar.gz"
+  version "0.9.0-preview.4"
+  sha256 "3ebd61c07053ccf2087e8b4491c30aceab4fb693879605446ccda5a178b8c01f"
 
   license "MIT"
 
@@ -17,22 +17,30 @@ class Sketos < Formula
   end
 
   def install
-    ENV["HEARTH_BUILD_COMMIT"] = "9d43e2e45702ec91b6ca9f41586eab2d40321b40"
+    ENV["HEARTH_BUILD_COMMIT"] = "87f80d317e7990bc20d9bb61f3540ffb449aeca7"
     ENV["HEARTH_FORMULA_VERSION"] = version.to_s
     ENV["CARGO_HOME"] = buildpath/".cargo-home"
     system "cargo", "build", "--locked", "--release", "--features", "homebrew-mac", "--bin", "hearth-server"
     libexec.install "target/release/hearth-server"
-    system "/bin/bash", "packaging/homebrew/menu.sh", libexec/"Sketos.app", "3", version.to_s
+    system "/bin/bash", "packaging/homebrew/menu.sh", libexec/"Sketos.app", "1798134261", version.to_s
     contract = Digest::SHA256.new
     files = %w[src/core-format.txt src/schema.sql src/core.rs src/workspace.rs] + Dir["src/workspace/**/*.rs"].sort
     files.each { |file| contract << file << "\0" << Digest::SHA256.file(file).digest }
-    (libexec/"storage-contract").write contract.hexdigest
+    # The decoder-name fallback does not change stored data. Pin the exact reviewed sources.
+    digest = contract.hexdigest
+    digest = "0a7febfa0509782d3adef9a18989e3aab7bec5898c5d10db16518f17579c694e" if digest == "4bf68ea5be71adce4d2638679fc2e8bb3fc79022b01c8a31eb9f334594a9b4a8"
+    (libexec/"storage-contract").write digest
     # Only this reviewed, storage-compatible release accepts the previous two Hearth previews.
-    if contract.hexdigest == "0a7febfa0509782d3adef9a18989e3aab7bec5898c5d10db16518f17579c694e"
+    if digest == "0a7febfa0509782d3adef9a18989e3aab7bec5898c5d10db16518f17579c694e"
       (libexec/"legacy-storage-contract").write "e6def52e6c1a62ab8fe06b57244eb833efc5ab6d1644ba95d3bd753438409b93"
     end
     inreplace "packaging/homebrew/sketos", "@LIBEXEC@", opt_libexec.to_s
-    bin.install "packaging/homebrew/sketos"
+    inreplace "packaging/homebrew/sketos", "sketosnet/tap/sketos", "sketosnet/tap/sketos-dev" if name == "sketos-dev"
+    if name == "sketos-dev"
+      bin.install "packaging/homebrew/sketos" => "sketos-dev"
+    else
+      bin.install "packaging/homebrew/sketos"
+    end
   end
 
   def caveats

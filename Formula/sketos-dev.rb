@@ -1,9 +1,9 @@
 class SketosDev < Formula
   desc "Personal household server with a native Mac menu bar app"
   homepage "https://github.com/sketosnet/sketos"
-  url "file://#{__dir__}/../Sources/sketos-dev-0.9.0-dev.27.tar.gz"
-  version "0.9.0-dev.27"
-  sha256 "077abffb479759a48444c650f5f592f1a58390d5b089f6776523507bf5df96c1"
+  url "file://#{__dir__}/../Sources/sketos-dev-0.9.0-dev.30.tar.gz"
+  version "0.9.0-dev.30"
+  sha256 "5122d7998aa162d08d4d19199a81293ea8949fc285f52ed26c0b208e645c8b35"
 
   license "MIT"
 
@@ -17,12 +17,12 @@ class SketosDev < Formula
   end
 
   def install
-    ENV["HEARTH_BUILD_COMMIT"] = "0b1c0c2a23eb7b385730f110d8059ba69b1a4ab1"
+    ENV["HEARTH_BUILD_COMMIT"] = "80cdfa79a82836a2f722fa8bf79a76d4f4c3f234"
     ENV["HEARTH_FORMULA_VERSION"] = version.to_s
     ENV["CARGO_HOME"] = buildpath/".cargo-home"
     system "cargo", "build", "--locked", "--release", "--features", "homebrew-mac", "--bin", "hearth-server"
     libexec.install "target/release/hearth-server"
-    system "/bin/bash", "packaging/homebrew/menu.sh", libexec/"Sketos.app", "1798240587", version.to_s
+    system "/bin/bash", "packaging/homebrew/menu.sh", libexec/"Sketos.app", "1798242319", version.to_s
     contract = Digest::SHA256.new
     files = %w[src/core-format.txt src/schema.sql src/core.rs src/workspace.rs] + Dir["src/workspace/**/*.rs"].sort
     files.each { |file| contract << file << "\0" << Digest::SHA256.file(file).digest }
